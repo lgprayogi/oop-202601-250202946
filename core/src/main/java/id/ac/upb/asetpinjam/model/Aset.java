@@ -13,6 +13,7 @@ import id.ac.upb.asetpinjam.kontrak.DapatDipinjam;
  */
 public class Aset implements DapatDipinjam {
 
+    
     // TODO minggu 2: field private: kode, nama, status (default TERSEDIA), kondisi (default BAIK).
     private String kode;
     private String nama;
