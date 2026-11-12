@@ -27,4 +27,19 @@ Salin setiap pertanyaan ambigu (nomor 1 sampai 7) ke sini dan jawab. Contoh:
 
 ## Asumsi lain
 
-Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubahan skema database, format error API, dan seterusnya.
+## A-05: Rumus Denda Progresif
+- Pertanyaan: Bagaimana rumus denda progresif?
+- Keputusan: Denda progresif dihitung dari denda flat + (hari keterlambatan x tarif dasar),     
+    Contoh:    
+    NIM akhir saya 6 dan meminjam laptop maka tarif dasarnya adalah 7.500 dan saya terlambat 5 hari, maka   
+
+    Denda flat  = Hari keterlambatan x multiplier x tarif dasar
+                = 5 x 2 x 7.500
+                = Rp75.000    
+
+    Denda progresif = denda flat + (hari keterlambatan x 7.500).
+                    = 75.000 + (5 x 7.500)
+                    = Rp112.500
+- Alasan: Denda progresif harus bertambah setiap hari keterlambatan dan tidak boleh lebih murah dari denda flat.
+- Dampak ke kode: DendaProgresif.hitung(Aset, int)
+- Tes yang membuktikan: Minggu05AbstraksiTest.java
