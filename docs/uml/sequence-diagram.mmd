@@ -1,0 +1,20 @@
+sequenceDiagram
+actor client as Pemanggil
+participant jadwal as "jadwal: JadwalPeminjaman"
+participant baru as "baru: Peminjaman"
+
+Note over jadwal: ajukan() dan bentrok() masih TODO di kode saat ini.<br/>Diagram menunjukkan kontrak alur yang diminta, bukan hasil eksekusi stub.
+
+client->>jadwal: ajukan(baru)
+activate jadwal
+jadwal->>jadwal: bentrok(baru)
+jadwal-->>jadwal: hasil pemeriksaan
+
+alt tidak bentrok
+    jadwal->>jadwal: tambah(baru)
+    jadwal-->>client: selesai (void)
+else bentrok
+    jadwal-->>client: throw PeminjamanBentrokException()
+end
+
+deactivate jadwal

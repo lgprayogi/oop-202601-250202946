@@ -1,0 +1,203 @@
+classDiagram
+direction TB
+
+%% Paket proyek: model, kontrak, jadwal, denda, dan exception.
+%% Nama paket lengkap dicantumkan pada catatan kelas di bawah.
+
+namespace model {
+  class Aset:::domain {
+    <<abstract>>
+    -String kode
+    -String nama
+    -StatusAset status
+    -Kondisi kondisi
+    +Aset(String kode, String nama)
+    +getKode() String
+    +getNama() String
+    +getStatus() StatusAset
+    +getKondisi() Kondisi
+    +setNama(String nama) void
+    +setStatus(StatusAset status) void
+    +setKondisi(Kondisi kondisi) void
+    +bisaDipinjam() boolean
+    +getJenis() JenisAset
+    +hitungDenda(int hariTerlambat) long*
+  }
+
+  class Ruang:::domain {
+    -int kapasitas
+    +Ruang(String kode, String nama, int kapasitas)
+    +getKapasitas() int
+    +getJenis() JenisAset
+    +hitungDenda(int hariTerlambat) long
+  }
+
+  class Laptop:::domain {
+    -String spesifikasi
+    -String nomorInventaris
+    +Laptop(String kode, String nama, String spesifikasi, String nomorInventaris)
+    +getSpesifikasi() String
+    +getNomorInventaris() String
+    +getJenis() JenisAset
+    +hitungDenda(int hariTerlambat) long
+  }
+
+  class AlatLab:::domain {
+    -String laboratorium
+    -TingkatRisiko tingkatRisiko
+    +AlatLab(String kode, String nama, String laboratorium, TingkatRisiko tingkatRisiko)
+    +getLaboratorium() String
+    +getTingkatRisiko() TingkatRisiko
+    +getJenis() JenisAset
+    +hitungDenda(int hariTerlambat) long
+  }
+
+  class Peminjam:::domain {
+    <<record>>
+    -String id
+    -String nama
+    +Peminjam(String id, String nama)
+    +id() String
+    +nama() String
+  }
+
+  class Peminjaman:::domain {
+    -String id
+    -Peminjam peminjam
+    -Aset aset
+    -LocalDateTime mulai
+    -LocalDateTime selesai
+    -StatusPeminjaman status
+    +Peminjaman(String id, Peminjam peminjam, Aset aset, LocalDateTime mulai, LocalDateTime selesai)
+    +getId() String
+    +getPeminjam() Peminjam
+    +getAset() Aset
+    +getMulai() LocalDateTime
+    +getSelesai() LocalDateTime
+    +getStatus() StatusPeminjaman
+    +setStatusDariPenyimpanan(StatusPeminjaman status) void
+    +ubahStatus(StatusPeminjaman baru) void
+  }
+
+  class StatusAset:::enumeration {
+    <<enumeration>>
+    TERSEDIA
+    DIPINJAM
+    RUSAK
+  }
+
+  class Kondisi:::enumeration {
+    <<enumeration>>
+    BAIK
+    RUSAK_RINGAN
+    RUSAK_BERAT
+  }
+
+  class JenisAset:::enumeration {
+    <<enumeration>>
+    RUANG
+    LAPTOP
+    ALAT_LAB
+  }
+
+  class StatusPeminjaman:::enumeration {
+    <<enumeration>>
+    DIAJUKAN
+    DISETUJUI
+    DITOLAK
+    DIBATALKAN
+    DIPINJAM
+    TERLAMBAT
+    DIKEMBALIKAN
+  }
+
+  class TingkatRisiko:::enumeration {
+    <<enumeration>>
+    RENDAH
+    SEDANG
+    TINGGI
+  }
+}
+
+namespace kontrak {
+  class DapatDipinjam:::contract {
+    <<interface>>
+    +bisaDipinjam() boolean
+  }
+
+  class AturanDenda:::contract {
+    <<interface>>
+    +hitung(Aset aset, int hariTerlambat) long
+  }
+}
+
+namespace jadwal {
+  class JadwalPeminjaman:::schedule {
+    -List~Peminjaman~ daftar
+    -int kuotaLaptop
+    +JadwalPeminjaman(int kuotaLaptop)
+    #kuotaLaptop() int
+    #daftarMutable() List~Peminjaman~
+    +tambah(Peminjaman p) void
+    +bentrok(Peminjaman baru) boolean
+    +semuaUrutMulai() List~Peminjaman~
+    +perAset() Map
+    +hapus(String id) boolean
+    +ajukan(Peminjaman baru) void
+  }
+}
+
+namespace denda {
+  class DendaFlat:::policy {
+    +hitung(Aset aset, int hariTerlambat) long
+  }
+
+  class DendaProgresif:::policy {
+    +hitung(Aset aset, int hariTerlambat) long
+  }
+}
+
+namespace exception {
+  class AsetPinjamException:::exception {
+    +AsetPinjamException(String pesan)
+    +AsetPinjamException(String pesan, Throwable sebab)
+  }
+
+  class PeminjamanBentrokException:::exception {
+    +PeminjamanBentrokException()
+  }
+}
+
+Aset <|-- Ruang
+Aset <|-- Laptop
+Aset <|-- AlatLab
+Aset ..|> DapatDipinjam
+DendaFlat ..|> AturanDenda
+DendaProgresif ..|> AturanDenda
+AturanDenda ..> Aset : uses
+
+JadwalPeminjaman "1" --> "0..*" Peminjaman : daftar
+Peminjaman "0..*" --> "1" Peminjam : peminjam
+Peminjaman "0..*" --> "1" Aset : aset
+Peminjaman --> "1" StatusPeminjaman : status
+Aset --> "1" StatusAset : status
+Aset --> "1" Kondisi : kondisi
+Aset ..> JenisAset : getJenis
+AlatLab --> "1" TingkatRisiko : tingkatRisiko
+
+PeminjamanBentrokException --|> AsetPinjamException
+JadwalPeminjaman ..> PeminjamanBentrokException : throws on conflict
+
+note for Aset "Package: id.ac.upb.asetpinjam.model"
+note for DapatDipinjam "Package: id.ac.upb.asetpinjam.kontrak"
+note for JadwalPeminjaman "Package: id.ac.upb.asetpinjam.jadwal"
+note for DendaFlat "Package: id.ac.upb.asetpinjam.denda"
+note for AsetPinjamException "Package: id.ac.upb.asetpinjam.exception"
+note for JadwalPeminjaman "perAset() returns a Map keyed by String; each value is a List of Peminjaman."
+
+classDef domain fill:#E8F0F7,stroke:#7893A8,color:#263B4D,stroke-width:1.3px;
+classDef enumeration fill:#F1F3F5,stroke:#98A2AD,color:#35414C;
+classDef contract fill:#F0EBF5,stroke:#9A88AA,color:#463750,stroke-width:1.3px;
+classDef schedule fill:#F7F0E2,stroke:#B59A68,color:#514329,stroke-width:1.5px;
+classDef policy fill:#EEEAF5,stroke:#8A7C9F,color:#443A52,stroke-width:1.3px;
+classDef exception fill:#F6EAEA,stroke:#B38484,color:#5F3838;
