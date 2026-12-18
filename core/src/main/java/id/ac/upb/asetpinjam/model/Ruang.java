@@ -12,6 +12,7 @@ public class Ruang extends Aset {
         if (kapasitas <= 0) {
             throw new IllegalArgumentException("Kapasitas harus lebih dari 0");
         }
+        this.kapasitas = kapasitas;
     }
 
     public int getKapasitas() {
