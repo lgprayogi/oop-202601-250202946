@@ -1,6 +1,8 @@
 package id.ac.upb.asetpinjam.jadwal;
-
-import id.ac.upb.asetpinjam.model.Peminjam;
+import id.ac.upb.asetpinjam.exception.KuotaHabisException;
+import id.ac.upb.asetpinjam.exception.PeminjamanBentrokException;
+import id.ac.upb.asetpinjam.model.JenisAset;
+import id.ac.upb.asetpinjam.model.StatusPeminjaman;
 import id.ac.upb.asetpinjam.model.Peminjaman;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -86,6 +88,34 @@ public class JadwalPeminjaman {
      * aktif (status DISETUJUI atau DIPINJAM) dan mengajukan laptop lagi: KuotaHabisException.
      */
     public void ajukan(Peminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: ajukan");
+        if (bentrok(baru)) {
+            throw new PeminjamanBentrokException(baru.getAset().getKode());
+        }
+
+        if (baru.getAset().getJenis() == JenisAset.LAPTOP) {
+            int jumlahLaptopAktif = 0;
+
+            for (Peminjaman lama : daftar) {
+                boolean peminjamSama =
+                    lama.getPeminjam().id().equals(baru.getPeminjam().id());
+
+                boolean laptopAktif =
+                    lama.getAset().getJenis() == JenisAset.LAPTOP
+                    && (lama.getStatus() == StatusPeminjaman.DISETUJUI
+                    || lama.getStatus() == StatusPeminjaman.DIPINJAM);
+
+                if (peminjamSama && laptopAktif) {
+                    jumlahLaptopAktif++;
+                }
+            }
+
+            if (jumlahLaptopAktif >= kuotaLaptop) {
+            throw new KuotaHabisException(
+                    baru.getPeminjam().id(),
+                    kuotaLaptop
+                );
+            }
+        }
+        tambah(baru);
     }
 }
